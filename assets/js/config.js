@@ -273,9 +273,9 @@ const SOFTWARE = [
     url: 'https://shad3ious.github.io/Shads-OBS-BG-Remover/',
   },
   {
-    name: "Live Discord Notifications",
-    tags: ['Scripts', 'Powershell', 'Discord'],
-    summary: 'PowerShell tool that sends "going live" notifications to Discord server(s) via webhooks.',
-    url: 'https://github.com/Shad3ious/Live-Discord-Notifications/',
+    name: 'Live Discord Notifications',
+    tags: ['Discord', 'Script'],
+    summary: 'Tells all your Discord servers you are live with one button press.',
+    url: 'https://shad3ious.github.io/Live-Discord-Notifications/',
   },
 ];
