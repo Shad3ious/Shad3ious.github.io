@@ -272,4 +272,10 @@ const SOFTWARE = [
     summary: 'Removes your webcam background live in OBS Studio. No green screen needed.',
     url: 'https://shad3ious.github.io/Shads-OBS-BG-Remover/',
   },
+  {
+    name: "Live Discord Notifications",
+    tags: ['Scripts', 'Powershell', 'Discord'],
+    summary: 'PowerShell tool that sends "going live" notifications to Discord server(s) via webhooks.',
+    url: 'https://github.com/Shad3ious/Live-Discord-Notifications/',
+  },
 ];
