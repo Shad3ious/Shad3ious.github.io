@@ -34,14 +34,14 @@
                  upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Technical guides, runbooks, and how-tos for Windows, Homelab, Networking, and more.">
+  <meta name="description" content="Software by Shad3ious, plus technical guides, runbooks, and how-tos for Windows, Homelab, Networking, and more.">
   <title>Shad3ious Docs</title>
 
   <!-- Runs before first paint so light-mode users never see a dark flash (or the reverse). -->
   <script src="assets/js/theme-init.js?v=20261028"></script>
 
   <link rel="preload" href="assets/fonts/onest-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261031">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261222">
 </head>
 <body>
 
@@ -59,18 +59,25 @@
       <span id="brand-name">shad3ious</span>
     </a>
 
-    <button class="jump" id="jump-btn" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-      <span>Jump to a guide</span>
-      <kbd>Ctrl K</kbd>
-    </button>
+    <nav class="switch" aria-label="Sections">
+      <a class="switch-link" id="switch-guides" href="#/">Guides</a>
+      <a class="switch-link" id="switch-software" href="#/software">Software</a>
+    </nav>
 
-    <a class="header-link" id="header-github" href="#" rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">GitHub</a>
+    <div class="header-tools">
+      <button class="jump" id="jump-btn" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <span>Jump to a guide</span>
+        <kbd>Ctrl K</kbd>
+      </button>
 
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
-      <span class="theme-dot" aria-hidden="true"></span>
-      <span id="theme-label">Dark</span>
-    </button>
+      <a class="header-link" id="header-github" href="#" rel="noopener noreferrer" referrerpolicy="no-referrer" target="_blank">GitHub</a>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
@@ -99,6 +106,40 @@
         </div>
 
         <nav class="chips" id="home-chips" aria-label="Browse by category"></nav>
+      </div>
+    </section>
+
+    <!-- SOFTWARE: list built from SOFTWARE in config.js -->
+    <section class="view view-home" id="view-software" aria-labelledby="software-title" hidden>
+      <div class="home-inner">
+        <p class="home-kicker" id="software-kicker">shad3ious software</p>
+        <h1 class="home-title" id="software-title">What do you want to try?</h1>
+
+        <div id="software-browse">
+          <label class="launch-label" for="software-q">Search software</label>
+          <div class="launcher">
+            <div class="launch-field">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+              <input class="launch-input" id="software-q" type="search" maxlength="100"
+                     autocomplete="off" spellcheck="false"
+                     placeholder="Search by name"
+                     role="combobox" aria-expanded="true" aria-autocomplete="list"
+                     aria-controls="software-results">
+              <kbd class="launch-kbd">Ctrl K</kbd>
+            </div>
+            <div class="launch-results">
+              <p class="launch-status" id="software-status" aria-live="polite">All software</p>
+              <ul class="launch-list" id="software-results" role="listbox" aria-label="Software"></ul>
+            </div>
+          </div>
+
+          <nav class="chips" id="software-chips" aria-label="Browse by type"></nav>
+        </div>
+
+        <div class="doc-notice" id="software-empty" hidden>
+          <p>No downloads posted yet.</p>
+          <p><a href="#/">Read the guides</a></p>
+        </div>
       </div>
     </section>
 
@@ -170,8 +211,8 @@
   -->
   <script defer src="assets/vendor/marked-18.1.1.umd.js"></script>
   <script defer src="assets/vendor/purify-3.4.17.min.js"></script>
-  <script defer src="assets/js/config.js?v=20261030"></script>
-  <script defer src="assets/js/app.js?v=20261030"></script>
+  <script defer src="assets/js/config.js?v=20261222"></script>
+  <script defer src="assets/js/app.js?v=20261222"></script>
 
 </body>
 </html>

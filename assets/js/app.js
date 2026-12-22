@@ -49,6 +49,7 @@
 
   // -- STATE -------------------------------------------------------------
   var GUIDES = [];
+  var APPS = [];
   var ROUTES = Object.create(null);
   var docCache = Object.create(null);
   var navToken = 0;
@@ -57,6 +58,7 @@
   var openGroups = Object.create(null);
   var lastFocus = null;
   var homeLauncher = null;
+  var softwareLauncher = null;
   var paletteLauncher = null;
 
   // -- SMALL HELPERS -----------------------------------------------------
@@ -129,6 +131,10 @@
         console.warn('[docs] Skipping category with invalid id:', cat && cat.id);
         return;
       }
+      if (cat.id === 'software') {
+        console.warn('[docs] Category id "software" is reserved for the Software page.');
+        return;
+      }
       cat.items.forEach(function (item) {
         var slug = slugify(item.label);
         var key = cat.id + '/' + slug;
@@ -158,6 +164,36 @@
         GUIDES.push(g);
       });
     });
+  }
+
+  /** Software entries need a name and an https:// link. Anything else is skipped. */
+  function buildSoftware() {
+    if (typeof SOFTWARE === 'undefined' || !Array.isArray(SOFTWARE)) { return; }
+    SOFTWARE.forEach(function (item) {
+      var name = item && typeof item.name === 'string' ? item.name.trim() : '';
+      var url = item ? safeUrl(item.url) : null;
+      if (!name || !url) {
+        console.warn('[docs] Skipping software without a name or https:// url:', name || item);
+        return;
+      }
+      var type = String(item.type || '').trim();
+      var summary = String(item.summary || '').trim();
+      APPS.push({
+        label: name,
+        catLabel: type,
+        summary: summary,
+        url: url,
+        live: true,
+        search: (name + ' ' + type + ' ' + summary).toLowerCase()
+      });
+    });
+  }
+
+  function findSoftware(query) {
+    var q = query.trim().toLowerCase();
+    if (!q) { return { label: 'All software', list: APPS }; }
+    var hits = APPS.filter(function (a) { return a.search.indexOf(q) !== -1; });
+    return { label: hits.length + (hits.length === 1 ? ' match' : ' matches'), list: hits };
   }
 
   function findGuides(query) {
@@ -193,7 +229,7 @@
     });
   }
 
-  // -- LAUNCHER (home search and Ctrl K palette share this) --------------
+  // -- LAUNCHER (home search, software search and Ctrl K palette share this)
   function createLauncher(opts) {
     var input = byId(opts.input);
     var list = byId(opts.list);
@@ -220,12 +256,12 @@
 
     function render() {
       var raw = input.value.slice(0, MAX_QUERY);
-      var found = findGuides(raw);
+      var found = opts.find(raw);
       results = found.list;
       status.textContent = found.label;
       list.textContent = '';
       if (!results.length) {
-        var empty = el('li', 'launch-empty', 'Nothing matches that yet. Try a category name like linux or windows.');
+        var empty = el('li', 'launch-empty', opts.emptyText);
         empty.setAttribute('role', 'presentation');
         list.appendChild(empty);
         input.removeAttribute('aria-activedescendant');
@@ -237,9 +273,16 @@
         li.setAttribute('role', 'option');
         var title = el('span', 'opt-title');
         highlight(title, g.label, raw);
-        li.appendChild(title);
+        if (g.summary) {
+          var main = el('span', 'opt-main');
+          main.appendChild(title);
+          main.appendChild(el('span', 'opt-summary', g.summary));
+          li.appendChild(main);
+        } else {
+          li.appendChild(title);
+        }
         li.appendChild(el('span', 'opt-cat', g.catLabel));
-        li.appendChild(el('span', 'opt-status', g.live ? 'read' : 'soon'));
+        li.appendChild(el('span', 'opt-status', g.live ? opts.verb : 'soon'));
         li.addEventListener('click', function () { opts.onPick(g); });
         li.addEventListener('mousemove', function () { if (active !== i) { setActive(i); } });
         list.appendChild(li);
@@ -266,6 +309,7 @@
   }
 
   function goTo(g) { location.hash = '#/' + g.key; }
+  function openSoftware(a) { window.open(a.url, '_blank', 'noopener,noreferrer'); }
 
   // -- THEME -------------------------------------------------------------
   function currentTheme() {
@@ -287,6 +331,7 @@
     var name = String(SITE_CONFIG.siteName || 'Docs');
     byId('brand-name').textContent = name.toLowerCase();
     byId('home-kicker').textContent = name.toLowerCase() + ' docs';
+    byId('software-kicker').textContent = name.toLowerCase() + ' software';
     byId('home-q-label').textContent = 'Search ' + GUIDES.length + ' guides across ' + NAV.length + ' categories';
     var copy = byId('footer-copy');
     copy.textContent = '(c) ' + new Date().getFullYear() + ' ' + name + ' - MIT + Commons Clause';
@@ -327,6 +372,39 @@
       b.addEventListener('click', function () {
         homeLauncher.setQuery(cat.label);
         homeLauncher.input.focus();
+      });
+      chips.appendChild(b);
+    });
+
+    buildSoftwarePage();
+  }
+
+  function buildSoftwarePage() {
+    byId('software-browse').hidden = !APPS.length;
+    byId('software-empty').hidden = !!APPS.length;
+    if (!APPS.length) {
+      byId('software-title').textContent = 'Software';
+      return;
+    }
+    var counts = Object.create(null);
+    var types = [];
+    APPS.forEach(function (a) {
+      if (!a.catLabel) { return; }
+      if (!counts[a.catLabel]) { counts[a.catLabel] = 0; types.push(a.catLabel); }
+      counts[a.catLabel] += 1;
+    });
+    var chips = byId('software-chips');
+    chips.hidden = types.length < 2;
+    if (chips.hidden) { return; }
+    types.forEach(function (type) {
+      var b = el('button', 'chip');
+      b.type = 'button';
+      b.appendChild(document.createTextNode(type));
+      b.appendChild(el('span', 'chip-count', counts[type]));
+      b.setAttribute('aria-label', 'Show ' + type + ' software');
+      b.addEventListener('click', function () {
+        softwareLauncher.setQuery(type);
+        softwareLauncher.input.focus();
       });
       chips.appendChild(b);
     });
@@ -584,7 +662,24 @@
   function setView(name) {
     document.documentElement.setAttribute('data-view', name);
     byId('view-home').hidden = name !== 'home';
+    byId('view-software').hidden = name !== 'software';
     byId('view-doc').hidden = name !== 'doc';
+    markSwitch(byId('switch-guides'), name !== 'software');
+    markSwitch(byId('switch-software'), name === 'software');
+  }
+
+  function markSwitch(link, on) {
+    if (on) { link.setAttribute('aria-current', 'true'); } else { link.removeAttribute('aria-current'); }
+  }
+
+  function showSoftware() {
+    navToken += 1;
+    currentGuide = null;
+    setView('software');
+    disconnectToc();
+    document.title = 'Software - ' + SITE_CONFIG.siteName;
+    if (APPS.length) { softwareLauncher.render(); }
+    window.scrollTo(0, 0);
   }
 
   function showHome() {
@@ -764,6 +859,7 @@
   function route() {
     var hash = location.hash || '';
     if (hash === '' || hash === '#' || hash === '#/') { showHome(); return; }
+    if (hash === '#/software' || hash === '#/software/') { showSoftware(); return; }
     if (hash.indexOf('#/') !== 0) {
       // Plain fragments (like the skip link) are not routes.
       if (!document.documentElement.getAttribute('data-view')) { showHome(); }
@@ -834,9 +930,11 @@
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
-        if (document.documentElement.getAttribute('data-view') === 'home') {
-          homeLauncher.input.focus();
-          homeLauncher.input.select();
+        var view = document.documentElement.getAttribute('data-view');
+        var launcher = view === 'home' ? homeLauncher : (view === 'software' && APPS.length ? softwareLauncher : null);
+        if (launcher) {
+          launcher.input.focus();
+          launcher.input.select();
         } else {
           openPalette();
         }
@@ -898,8 +996,20 @@
     if (window.marked) { window.marked.use({ gfm: true, breaks: false }); }
 
     buildIndex();
-    homeLauncher = createLauncher({ input: 'home-q', list: 'home-results', status: 'home-status', onPick: goTo });
-    paletteLauncher = createLauncher({ input: 'palette-q', list: 'palette-results', status: 'palette-status', onPick: goTo });
+    buildSoftware();
+    var guideText = 'Nothing matches that yet. Try a category name like linux or windows.';
+    homeLauncher = createLauncher({
+      input: 'home-q', list: 'home-results', status: 'home-status',
+      find: findGuides, verb: 'read', emptyText: guideText, onPick: goTo
+    });
+    paletteLauncher = createLauncher({
+      input: 'palette-q', list: 'palette-results', status: 'palette-status',
+      find: findGuides, verb: 'read', emptyText: guideText, onPick: goTo
+    });
+    softwareLauncher = createLauncher({
+      input: 'software-q', list: 'software-results', status: 'software-status',
+      find: findSoftware, verb: 'view', emptyText: 'No software matches that. Clear the search to see everything.', onPick: openSoftware
+    });
     buildChrome();
     buildSidebar();
     applyTheme(currentTheme(), false);

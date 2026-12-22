@@ -28,6 +28,10 @@
  *   Copy a category block and change id, label and items.
  *   id must be unique, lowercase letters, digits and hyphens only.
  *   Order here is the order on the site.
+ *   'software' is reserved and cannot be used as a category id.
+ *
+ * ADD SOFTWARE
+ *   Add one entry to SOFTWARE at the bottom of this file. See the notes there.
  */
 
 // -- SITE SETTINGS ----------------------------------------------------------
@@ -241,4 +245,24 @@ const NAV = [
       },
     ],
   },
+];
+
+// -- SOFTWARE ---------------------------------------------------------------
+// Everything on the Software page (#/software), in this order.
+// List only finished software that people can download today.
+//
+//   name     Required. Display name.
+//   type     Short kind, for example 'App', 'Plugin' or 'Script'. Two or more
+//            different types add filter buttons under the search box.
+//   summary  One plain sentence on what it does.
+//   url      Required. https:// link to its page or its GitHub release.
+//
+// Copy this into the brackets below and fill it in:
+//   {
+//     name: 'Software Name',
+//     type: 'App',
+//     summary: 'What it does in one plain sentence.',
+//     url: 'https://github.com/Shad3ious/example/releases/latest',
+//   },
+const SOFTWARE = [
 ];

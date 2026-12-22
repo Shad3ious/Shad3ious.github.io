@@ -1,6 +1,6 @@
 # Shad3ious Docs
 
-Personal technical documentation site - guides, runbooks, and how-tos for Windows, Homelab, Networking, and more.
+Software and technical documentation by Shad3ious - downloads, guides, runbooks, and how-tos for Windows, Homelab, Networking, and more.
 
 **Live site:** https://Shad3ious.github.io
 
@@ -18,7 +18,7 @@ Personal technical documentation site - guides, runbooks, and how-tos for Window
 |   |-- css/
 |   |   `-- styles.css         # All styles and color tokens (dark default, light opt-in)
 |   |-- js/
-|   |   |-- config.js          # <- YOUR FILE. Add pages, categories, links here.
+|   |   |-- config.js          # <- YOUR FILE. Add pages, categories, software, links here.
 |   |   |-- app.js             # Application engine - no editing needed
 |   |   `-- theme-init.js      # Applies the saved theme before first paint
 |   |-- fonts/                 # Onest + DM Mono (self-hosted, SIL OFL 1.1)
@@ -64,6 +64,22 @@ security policy so guides cannot leak visitor IP addresses to third parties.
 
 **Callouts:** start a blockquote with `> [!TIP]`, `> [!NOTE]`, or `> [!WARNING]`
 (GitHub style). The older emoji-prefixed Tip and Warning blockquotes still work.
+
+---
+
+## Adding Software
+
+The Guides / Software switch at the top moves between the two sides of the site. Software lives
+at `#/software` and is listed in the `SOFTWARE` array at the bottom of `assets/js/config.js`:
+
+```js
+{ name: 'Software Name', type: 'App', summary: 'What it does in one plain sentence.', url: 'https://github.com/Shad3ious/example/releases/latest' }
+```
+
+- List only finished software that people can download today.
+- `name` and `url` are required. `url` must start with `https://`, or the entry is skipped.
+- Two or more different `type` values add filter buttons under the search box.
+- Bump `?v=` on `config.js` in `index.html` afterwards.
 
 ---
 
