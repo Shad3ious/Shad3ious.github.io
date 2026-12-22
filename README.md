@@ -73,12 +73,13 @@ The Guides / Software switch at the top moves between the two sides of the site.
 at `#/software` and is listed in the `SOFTWARE` array at the bottom of `assets/js/config.js`:
 
 ```js
-{ name: 'Software Name', type: 'App', summary: 'What it does in one plain sentence.', url: 'https://github.com/Shad3ious/example/releases/latest' }
+{ name: 'Software Name', tags: ['App'], summary: 'What it does in one plain sentence.', url: 'https://shad3ious.github.io/repo-name/' }
 ```
 
 - List only finished software that people can download today.
 - `name` and `url` are required. `url` must start with `https://`, or the entry is skipped.
-- Two or more different `type` values add filter buttons under the search box.
+- Each tag becomes a filter button under the search box. Spell a tag the same way every time.
+- Each project's page lives in the `docs/` folder of that project's own repo.
 - Bump `?v=` on `config.js` in `index.html` afterwards.
 
 ---

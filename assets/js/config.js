@@ -252,17 +252,24 @@ const NAV = [
 // List only finished software that people can download today.
 //
 //   name     Required. Display name.
-//   type     Short kind, for example 'App', 'Plugin' or 'Script'. Two or more
-//            different types add filter buttons under the search box.
+//   tags     Short words such as 'OBS', 'Plugin', 'App' or 'Script'. Each tag
+//            becomes a filter button under the search box. Spell a tag the
+//            same way every time.
 //   summary  One plain sentence on what it does.
-//   url      Required. https:// link to its page or its GitHub release.
+//   url      Required. https:// link to its page. Opens in the same tab.
 //
 // Copy this into the brackets below and fill it in:
 //   {
 //     name: 'Software Name',
-//     type: 'App',
+//     tags: ['App'],
 //     summary: 'What it does in one plain sentence.',
-//     url: 'https://github.com/Shad3ious/example/releases/latest',
+//     url: 'https://shad3ious.github.io/repo-name/',
 //   },
 const SOFTWARE = [
+  {
+    name: "Shad's Background Remover",
+    tags: ['OBS', 'Plugin'],
+    summary: 'Removes your webcam background live in OBS Studio. No green screen needed.',
+    url: 'https://shad3ious.github.io/Shads-OBS-BG-Remover/',
+  },
 ];

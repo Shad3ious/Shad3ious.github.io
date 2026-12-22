@@ -176,15 +176,18 @@
         console.warn('[docs] Skipping software without a name or https:// url:', name || item);
         return;
       }
-      var type = String(item.type || '').trim();
+      var tags = (Array.isArray(item.tags) ? item.tags : []).map(function (t) {
+        return String(t).trim();
+      }).filter(function (t, i, all) { return t && all.indexOf(t) === i; });
       var summary = String(item.summary || '').trim();
       APPS.push({
         label: name,
-        catLabel: type,
+        tags: tags,
+        catLabel: tags.join(', '),
         summary: summary,
         url: url,
         live: true,
-        search: (name + ' ' + type + ' ' + summary).toLowerCase()
+        search: (name + ' ' + tags.join(' ') + ' ' + summary).toLowerCase()
       });
     });
   }
@@ -309,7 +312,7 @@
   }
 
   function goTo(g) { location.hash = '#/' + g.key; }
-  function openSoftware(a) { window.open(a.url, '_blank', 'noopener,noreferrer'); }
+  function openSoftware(a) { window.location.assign(a.url); }
 
   // -- THEME -------------------------------------------------------------
   function currentTheme() {
@@ -387,23 +390,23 @@
       return;
     }
     var counts = Object.create(null);
-    var types = [];
+    var tags = [];
     APPS.forEach(function (a) {
-      if (!a.catLabel) { return; }
-      if (!counts[a.catLabel]) { counts[a.catLabel] = 0; types.push(a.catLabel); }
-      counts[a.catLabel] += 1;
+      a.tags.forEach(function (tag) {
+        if (!counts[tag]) { counts[tag] = 0; tags.push(tag); }
+        counts[tag] += 1;
+      });
     });
     var chips = byId('software-chips');
-    chips.hidden = types.length < 2;
-    if (chips.hidden) { return; }
-    types.forEach(function (type) {
+    chips.hidden = !tags.length;
+    tags.forEach(function (tag) {
       var b = el('button', 'chip');
       b.type = 'button';
-      b.appendChild(document.createTextNode(type));
-      b.appendChild(el('span', 'chip-count', counts[type]));
-      b.setAttribute('aria-label', 'Show ' + type + ' software');
+      b.appendChild(document.createTextNode(tag));
+      b.appendChild(el('span', 'chip-count', counts[tag]));
+      b.setAttribute('aria-label', 'Show ' + tag + ' software');
       b.addEventListener('click', function () {
-        softwareLauncher.setQuery(type);
+        softwareLauncher.setQuery(tag);
         softwareLauncher.input.focus();
       });
       chips.appendChild(b);
